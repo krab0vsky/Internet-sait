@@ -1,0 +1,133 @@
+<h2>Редактировать заявку</h2>
+<form method="POST" action="/requests/update/{{request.id}}" id="adminEditForm">
+  <input type="hidden" name="id" value="{{request.id}}">
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label class="form-label">Название</label>
+      <input type="text" class="form-control" name="title" id="title" value="{{request.title}}" required maxlength="255" oninput="validateTitle()" />
+      <small id="title-warning" class="text-danger d-none">Название не должно превышать 100 символов</small>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Количество</label>
+      <input type="number" class="form-control" name="quantity" id="quantity" min="1" max="10000" value="{{request.quantity}}" required>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label class="form-label">Цена</label>
+      <input type="number" class="form-control" step="0.01" name="price" id="price" value="{{request.price}}" min="1" max="1000000" required>
+      <small id="price-warning" class="text-danger d-none">Цена должна быть больше 0 и не превышать 1 000 000</small>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Ссылка</label>
+      <input type="url" class="form-control" name="link" id="link" value="{{request.link}}">
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label class="form-label">Желаемая дата доставки</label>
+      <input type="date" class="form-control" name="desired_date" id="desired_date" value="{{formatForInputDate request.desired_date}}" readonly>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Предполагаемая дата поставки</label>
+      <input type="date" class="form-control" name="delivery_date" id="delivery_date" value="{{request.delivery_date}}">
+      <small id="delivery-warning" class="text-danger d-none">Укажите дату поставки</small>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label class="form-label">Статус</label>
+      <select class="form-select" name="status" id="status">
+        {{#each statuses}}
+          <option value="{{this}}" {{#if (eq this ../request.status)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Комментарий</label>
+      <textarea class="form-control" name="comment">{{request.comment}}</textarea>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a href="/requests" class="btn btn-secondary ms-2">Назад</a>
+</form>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    const desiredDate = document.getElementById('desired_date');
+    desiredDate.min = today;
+
+    document.getElementById('adminEditForm').addEventListener('submit', (e) => {
+      const title = document.getElementById('title');
+      const quantity = document.getElementById('quantity');
+      const price = document.getElementById('price');
+      const deliveryDate = document.getElementById('delivery_date');
+      const status = document.getElementById('status');
+      const link = document.getElementById('link');
+      const warning = document.getElementById('price-warning');
+
+      let hasError = false;
+
+      title.classList.remove('is-invalid');
+      quantity.classList.remove('is-invalid');
+      price.classList.remove('is-invalid');
+      deliveryDate.classList.remove('is-invalid');
+      warning.classList.add('d-none');
+
+      if (title.value.length > 100) {
+        title.classList.add('is-invalid');
+        document.getElementById('title-warning').classList.remove('d-none');
+        hasError = true;
+      } else {
+        document.getElementById('title-warning').classList.add('d-none');
+      }
+
+      if (+quantity.value <= 0 || +quantity.value > 10000 || isNaN(+quantity.value)) {
+        quantity.classList.add('is-invalid');
+        hasError = true;
+      }
+
+      if (+price.value <= 0 || +price.value > 1000000 || isNaN(+price.value)) {
+        price.classList.add('is-invalid');
+        warning.classList.remove('d-none');
+        hasError = true;
+      }
+
+      if (status.value !== 'На рассмотрении' && !deliveryDate.value) {
+        deliveryDate.classList.add('is-invalid');
+        document.getElementById('delivery-warning').classList.remove('d-none');
+        hasError = true;
+      } else {
+        document.getElementById('delivery-warning').classList.add('d-none');
+        deliveryDate.classList.remove('is-invalid');
+      }
+
+      try {
+        new URL(link.value);
+      } catch {
+        link.classList.add('is-invalid');
+        hasError = true;
+      }
+
+      if (hasError) e.preventDefault();
+    });
+  });
+
+  function validateTitle() {
+    const input = document.getElementById('title');
+    const warning = document.getElementById('title-warning');
+    if (input.value.length > 100) {
+      input.classList.add('is-invalid');
+      warning.classList.remove('d-none');
+    } else {
+      input.classList.remove('is-invalid');
+      warning.classList.add('d-none');
+    }
+  }
+</script>

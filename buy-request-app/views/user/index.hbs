@@ -1,0 +1,77 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Мои заявки</h2>
+    <a href="/create" class="btn btn-success">Создать заявку</a>
+  </div>
+
+  {{#if requests.length}}
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Название</th>
+          <th>Количество</th>
+          <th>Цена</th>
+          <th>Ссылка</th>
+          <th>Желаемая дата</th>
+          <th>Статус</th>
+          <th>Дата поставки</th>
+          <th>Комментарий</th>
+          <th>Действие</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each requests}}
+        {{#unless (eq status "Отклонено")}}
+        <tr>
+          <td>{{title}}</td>
+          <td>{{quantity}}</td>
+          <td>{{price}}</td>
+          <td><a href="{{link}}" target="_blank">Ссылка</a></td>
+          <td>{{formatDate desired_date}}</td>
+          <td>{{status}}</td>
+          <td>{{formatDate delivery_date}}</td>
+          <td>{{comment}}</td>
+          <td>
+            {{#if (eq status "На рассмотрении")}}
+              <div class="d-flex gap-2">
+                <a href="/edit?id={{id}}" class="btn btn-sm btn-outline-primary">Редактировать</a>
+                <form method="POST" action="/delete" onsubmit="return confirm('Удалить заявку?')" class="d-inline">
+                  <input type="hidden" name="id" value="{{id}}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                </form>
+              </div>
+            {{else}}
+              <span class="text-muted">—</span>
+            {{/if}}
+          </td>
+        </tr>
+        {{/unless}}
+        {{/each}}
+        {{#each requests}}
+        {{#if (eq status "Отклонено")}}
+          <tr class="table-light">
+            <td>{{title}}</td>
+            <td>{{quantity}}</td>
+            <td>{{price}}</td>
+            <td><a href="{{link}}" target="_blank">Ссылка</a></td>
+            <td>{{formatDate desired_date}}</td>
+            <td><strong class="text-danger">{{status}}</strong></td>
+            <td>{{formatDate delivery_date}}</td>
+            <td>{{comment}}</td>
+            <td>
+              <form method="POST" action="/delete" onsubmit="return confirm('Удалить отклонённую заявку?')" class="d-inline">
+                <input type="hidden" name="id" value="{{id}}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        {{/if}}
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+    <p class="text-muted">Вы ещё не создали ни одной заявки.</p>
+  {{/if}}
+</div>

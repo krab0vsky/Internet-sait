@@ -1,0 +1,112 @@
+<h2 class="mb-4">Редактирование заявки</h2>
+
+<form action="/edit" method="POST" class="row g-3" id="editForm">
+  <input type="hidden" name="id" value="{{request.id}}">
+
+  <div class="col-md-6">
+    <label class="form-label">Название товара</label>
+    <input type="text" name="title" id="title" class="form-control" maxlength="255" value="{{request.title}}" required oninput="validateTitle()">
+    <small id="title-warning" class="text-danger d-none">Название не должно превышать 100 символов</small>
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label">Ссылка на товар</label>
+    <input type="url" name="link" id="link" class="form-control" value="{{request.link}}" required>
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label">Количество</label>
+    <input type="number" name="quantity" id="quantity" class="form-control" min="1" max="10000" value="{{request.quantity}}" required>
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label">Цена за единицу</label>
+    <input type="number" name="price" id="price" class="form-control" min="1" max="1000000" step="0.01" value="{{request.price}}" required>
+    <small id="price-warning" class="text-danger d-none">Цена должна быть больше 0 и не превышать 1 000 000</small>
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label">Желаемая дата доставки</label>
+    <input type="date" name="desired_date" id="desired_date" class="form-control" value="{{request.desired_date}}" required>
+  </div>
+
+  <div class="col-12">
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a href="/" class="btn btn-secondary ms-2">Отмена</a>
+  </div>
+</form>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('desired_date').min = today;
+
+    document.getElementById('editForm').addEventListener('submit', function (e) {
+      const title = document.getElementById('title');
+      const link = document.getElementById('link');
+      const quantity = document.getElementById('quantity');
+      const price = document.getElementById('price');
+      const desiredDate = document.getElementById('desired_date');
+      const priceWarning = document.getElementById('price-warning');
+
+      [title, link, quantity, price, desiredDate].forEach(input => {
+        input.classList.remove('is-invalid');
+      });
+
+      let hasError = false;
+
+      if (!title.value.trim() || title.value.length > 100) {
+        title.classList.add('is-invalid');
+        document.getElementById('title-warning').classList.remove('d-none');
+        hasError = true;
+      } else {
+        document.getElementById('title-warning').classList.add('d-none');
+      }
+
+      try {
+        new URL(link.value);
+      } catch {
+        link.classList.add('is-invalid');
+        hasError = true;
+      }
+
+      const quantityValue = +quantity.value;
+      if (isNaN(quantityValue) || quantityValue <= 0 || quantityValue > 10000) {
+        quantity.classList.add('is-invalid');
+        hasError = true;
+      }
+
+      const priceValue = +price.value;
+      if (isNaN(priceValue) || priceValue <= 0 || priceValue > 1000000) {
+        price.classList.add('is-invalid');
+        priceWarning.classList.remove('d-none');
+        hasError = true;
+      } else {
+        priceWarning.classList.add('d-none');
+      }
+
+      const todayDate = new Date().toISOString().split('T')[0];
+      if (desiredDate.value < todayDate) {
+        desiredDate.classList.add('is-invalid');
+        hasError = true;
+      }
+
+      if (hasError) {
+        e.preventDefault();
+      }
+    });
+  });
+
+  function validateTitle() {
+    const titleInput = document.getElementById('title');
+    const warning = document.getElementById('title-warning');
+
+    if (titleInput.value.length > 100) {
+      warning.classList.remove('d-none');
+      titleInput.classList.add('is-invalid');
+    } else {
+      warning.classList.add('d-none');
+      titleInput.classList.remove('is-invalid');
+    }
+  }
+</script>

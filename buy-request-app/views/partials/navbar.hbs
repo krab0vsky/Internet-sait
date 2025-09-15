@@ -1,0 +1,19 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">Закупки</a>
+
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        {{#if (eq roles "admin")}}
+          <li class="nav-item"><a class="nav-link" href="/requests">Заявки</a></li>
+          <li class="nav-item"><a class="nav-link" href="/archive">Архив</a></li>
+          <li class="nav-item"><a class="nav-link" href="/users">Пользователи</a></li>
+        {{else}}
+          <li class="nav-item"><a class="nav-link" href="/user">Мои заявки</a></li>
+        {{/if}}
+      </ul>
+      <span class="navbar-text me-3">{{name}}</span>
+      <a href="/logout" class="btn btn-outline-light btn-sm">Выход</a>
+    </div>
+  </div>
+</nav>
